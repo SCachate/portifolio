@@ -3,27 +3,27 @@
     <div class="flex justify-between items-center mb-6">
       <h2 class="text-white text-xl font-bold">Meu Patrimônio</h2>
 
-      <button 
-        @click="atualizarTudo" 
+      <button
+        @click="atualizarTudo"
         :disabled="loading"
         class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white text-sm font-medium rounded-lg transition-all duration-200 shadow-md active:scale-95"
       >
-        <svg 
+        <svg
           v-if="!loading"
-          xmlns="http://www.w3.org/2000/svg" 
-          class="h-4 w-4" 
-          fill="none" 
-          viewBox="0 0 24 24" 
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
           stroke="currentColor"
         >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        
-        <svg 
-          v-else 
-          class="animate-spin h-4 w-4 text-white" 
-          xmlns="http://www.w3.org/2000/svg" 
-          fill="none" 
+
+        <svg
+          v-else
+          class="animate-spin h-4 w-4 text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
           viewBox="0 0 24 24"
         >
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -33,18 +33,18 @@
         <span>{{ loading ? 'Atualizando...' : 'Atualizar' }}</span>
       </button>
     </div>
-    
+
     <div class="charts-grid">
       <div class="chart-card donut-wrapper flex flex-col items-center">
         <h3 class="chart-title text-center w-full">Distribuição</h3>
         <AsyncLoader :loading="loading" :error="error" class="flex-grow-loader">
           <div class="donut-chart-box flex items-center justify-center w-full h-full overflow-hidden">
-            <apexchart 
-              type="donut" 
-              width="100%" 
-              height="250" 
-              :options="chartOptions" 
-              :series="series" 
+            <apexchart
+              type="donut"
+              width="100%"
+              height="250"
+              :options="chartOptions"
+              :series="series"
             />
           </div>
         </AsyncLoader>
@@ -52,22 +52,22 @@
 
       <div class="chart-card flex-col-container">
         <div class="header-top-row">
-          <h3 class="chart-title m-0">Evolução Patrimonial</h3>        
+          <h3 class="chart-title m-0">Evolução Patrimonial</h3>
         </div>
-        
+
         <div class="card-body-v2">
-          <AsyncLoader 
-            :loading="loadingEvolucao" 
-            :error="errorEvolucao" 
+          <AsyncLoader
+            :loading="loadingEvolucao"
+            :error="errorEvolucao"
             class="flex-grow-loader"
           >
             <div class="chart-wrapper-dynamic chart-evolucao">
-              <apexchart 
-                type="line" 
-                height="100%" 
+              <apexchart
+                type="line"
+                height="100%"
                 width="100%"
-                :options="evolucaoOptions" 
-                :series="evolucaoSeries" 
+                :options="evolucaoOptions"
+                :series="evolucaoSeries"
               />
             </div>
           </AsyncLoader>
@@ -79,13 +79,13 @@
         <div class="card-body-v2">
           <AsyncLoader :loading="loadingHistorico" :error="errorHistorico" class="flex-grow-loader">
             <div class="chart-wrapper-dynamic">
-              <apexchart 
+              <apexchart
                 v-if="historicoPronto"
-                type="bar" 
-                height="100%" 
+                type="bar"
+                height="100%"
                 width="100%"
-                :options="historicoResultadoOptions" 
-                :series="historicoResultadoSeries" 
+                :options="historicoResultadoOptions"
+                :series="historicoResultadoSeries"
               />
               <div v-else class="flex items-center justify-center h-full text-slate-500 text-xs">
                 Carregando histórico...
@@ -96,54 +96,60 @@
       </div>
 
       <div class="chart-card">
-        <AsyncLoader 
-          :loading="loadingResultado" 
-          :error="errorResultado" 
+        <AsyncLoader
+          :loading="loadingResultado"
+          :error="errorResultado"
           class="flex-grow-loader"
         >
           <h3 class="chart-title">Resultado do Dia</h3>
           <span :class="['result-value', totaisResultado.dia >= 0 ? 'text-emerald-400' : 'text-red-400']">
             {{ formatCurrency(totaisResultado.dia) }}
           </span>
-          <apexchart type="rangeBar" height="100%" :options="waterfallOptionsDia" :series="diaSeriesWaterfall" />
+          <div class="chart-wrapper-dynamic">
+            <apexchart type="rangeBar" height="100%" width="100%" :options="waterfallOptionsDia" :series="diaSeriesWaterfall" />
+          </div>
         </AsyncLoader>
       </div>
 
       <div class="chart-card">
-        <AsyncLoader 
-          :loading="loadingResultado" 
-          :error="errorResultado" 
+        <AsyncLoader
+          :loading="loadingResultado"
+          :error="errorResultado"
           class="flex-grow-loader"
         >
           <h3 class="chart-title">Resultado do Mês</h3>
           <span :class="['result-value', totaisResultado.mes >= 0 ? 'text-emerald-400' : 'text-red-400']">
             {{ formatCurrency(totaisResultado.mes) }}
           </span>
-          <apexchart type="rangeBar" height="100%" :options="waterfallOptionsMes" :series="mesSeriesWaterfall" />
+          <div class="chart-wrapper-dynamic">
+            <apexchart type="rangeBar" height="100%" width="100%" :options="waterfallOptionsMes" :series="mesSeriesWaterfall" />
+          </div>
         </AsyncLoader>
       </div>
 
       <div class="chart-card">
-        <AsyncLoader 
-          :loading="loadingResultado" 
-          :error="errorResultado" 
+        <AsyncLoader
+          :loading="loadingResultado"
+          :error="errorResultado"
           class="flex-grow-loader"
         >
           <h3 class="chart-title">Resultado do Ano</h3>
           <span :class="['result-value', totaisResultado.ano >= 0 ? 'text-emerald-400' : 'text-red-400']">
             {{ formatCurrency(totaisResultado.ano) }}
           </span>
-          <apexchart type="rangeBar" height="100%" :options="waterfallOptionsAno" :series="anoSeriesWaterfall" />
+          <div class="chart-wrapper-dynamic">
+            <apexchart type="rangeBar" height="100%" width="100%" :options="waterfallOptionsAno" :series="anoSeriesWaterfall" />
+          </div>
         </AsyncLoader>
       </div>
     </div>
   </div>
 
-  <ModalDetalhamento 
+  <ModalDetalhamento
     v-model="modalAberto"
     :tipo="filtrosAtivos.tipo"
     :classeSelecionada="filtrosAtivos.classe"
-    :listaClasses="dadosResultado?.map(i => i.classe) || []"
+    :listaClasses="listaClassesModal"
     @update:classe="(v) => filtrosAtivos.classe = v"
   >
     <template #default="{ periodo }">
@@ -158,43 +164,61 @@ import { useApi } from '../composables/useApi';
 import AsyncLoader from './AsyncLoader.vue';
 import ModalDetalhamento from './ModalDetalhamento.vue';
 
+const MODAL_TOTAL_LABEL = 'Resultado';
+
 const modalAberto = ref(false);
 const filtrosAtivos = ref({ classe: '', tipo: '' });
+const atualizando = ref(false);
+
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 const abrirPeloGrafico = (dados) => {
+  if (!dados?.classe || dados.classe === MODAL_TOTAL_LABEL) return;
   filtrosAtivos.value = { ...dados };
   modalAberto.value = true;
 };
 
-const { data, loading, error, fetchData: fetchResumo } = useApi(`/dashboard/resumo`);
+const { data, loading, error, fetchData: fetchResumo } = useApi('/dashboard/resumo');
 
 const anoVisualizado = ref(new Date().getFullYear());
 const urlEvolucao = computed(() => `/dashboard/evolucao?ano=${anoVisualizado.value}`);
 
-const { 
-  data: dadosEvolucao, 
-  loading: loadingEvolucao, 
+const {
+  data: dadosEvolucao,
+  loading: loadingEvolucao,
   error: errorEvolucao,
   fetchData: fetchEvolucao
 } = useApi(urlEvolucao);
 
-const { 
-  data: dadosResultado, 
-  loading: loadingResultado, 
+const {
+  data: dadosResultado,
+  loading: loadingResultado,
   error: errorResultado,
   fetchData: fetchResultado
-} = useApi(`/dashboard/resultado`);
+} = useApi('/dashboard/resultado');
 
 const {
   data: dadosHistoricoBackend,
   loading: loadingHistorico,
   error: errorHistorico,
   fetchData: fetchHistorico
-} = useApi(`/dashboard/historico`);
+} = useApi('/dashboard/historico');
+
+const listaClassesModal = computed(() =>
+  (dadosResultado.value || [])
+    .map((item) => item.classe)
+    .filter((classe) => classe && classe !== MODAL_TOTAL_LABEL)
+);
 
 const formatCurrency = (val) => {
-  if (val === undefined || val === null) return 'R$ 0,00';
-  return val.toLocaleString('pt-BR', {
+  if (val === undefined || val === null || Number.isNaN(Number(val))) return 'R$ 0,00';
+  return Number(val).toLocaleString('pt-BR', {
     style: 'currency',
     currency: 'BRL',
     minimumFractionDigits: 2,
@@ -203,24 +227,28 @@ const formatCurrency = (val) => {
 };
 
 const atualizarTudo = async () => {
+  if (atualizando.value) return;
+  atualizando.value = true;
   try {
     await Promise.all([
-      fetchResumo(), 
-      fetchEvolucao(), 
+      fetchResumo(),
+      fetchEvolucao(),
       fetchResultado(),
       fetchHistorico()
     ]);
-  } catch (error) {
-    console.error("Erro na atualização global:", error);
+  } catch (err) {
+    console.error('Erro na atualização global:', err);
+  } finally {
+    atualizando.value = false;
   }
 };
 
-const series = computed(() => data.value?.map(item => Number(item.valor)) || []);
+const series = computed(() => data.value?.map((item) => Number(item.valor) || 0) || []);
 
 const chartOptions = computed(() => ({
   chart: { type: 'donut' },
-  labels: data.value?.map(item => item.classe) || [],
-  colors: data.value?.map(item => item.color) || [],
+  labels: data.value?.map((item) => item.classe) || [],
+  colors: data.value?.map((item) => item.color || '#60a5fa') || [],
   legend: { show: false },
   stroke: { show: false },
   plotOptions: {
@@ -233,53 +261,72 @@ const chartOptions = computed(() => ({
             show: true,
             label: 'TOTAL',
             color: '#94a3b8',
-            formatter: function (w) {
-              return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            }
+            formatter: (w) =>
+              w.globals.seriesTotals
+                .reduce((a, b) => a + b, 0)
+                .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
           },
           value: {
             show: true,
             color: '#fff',
-            formatter: (val) => parseFloat(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+            formatter: (val) =>
+              (parseFloat(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
           }
         }
       }
     }
   },
-  tooltip: { y: { formatter: (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) } }
+  tooltip: {
+    y: {
+      formatter: (val) =>
+        (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    }
+  }
 }));
 
-const evolucaoSeries = computed(() => (dadosEvolucao.value && Array.isArray(dadosEvolucao.value)) ? dadosEvolucao.value : []);
+const evolucaoSeries = computed(() =>
+  Array.isArray(dadosEvolucao.value) ? dadosEvolucao.value : []
+);
 
 const totaisResultado = computed(() => {
-  if (!dadosResultado.value || !Array.isArray(dadosResultado.value)) return { dia: 0, mes: 0, ano: 0 };
+  if (!Array.isArray(dadosResultado.value)) return { dia: 0, mes: 0, ano: 0 };
   return dadosResultado.value.reduce((acc, item) => {
-    acc.dia += Number(item.dia) || 0; acc.mes += Number(item.mes) || 0; acc.ano += Number(item.ano) || 0;
+    acc.dia += Number(item.dia) || 0;
+    acc.mes += Number(item.mes) || 0;
+    acc.ano += Number(item.ano) || 0;
     return acc;
   }, { dia: 0, mes: 0, ano: 0 });
 });
 
 const historicoResultadoProcessado = computed(() => {
   const dadosFonte = dadosHistoricoBackend.value;
-  if (!dadosFonte || dadosFonte.length === 0) return { meses: [], series: [], cores: [] };
+  if (!Array.isArray(dadosFonte) || dadosFonte.length === 0) {
+    return { meses: [], series: [], cores: [] };
+  }
 
   const mesesSet = new Set();
-  dadosFonte.forEach(item => { if (item.yearMonth) mesesSet.add(item.yearMonth); });
+  dadosFonte.forEach((item) => {
+    if (item.yearMonth) mesesSet.add(item.yearMonth);
+  });
   const mesesOrdenados = Array.from(mesesSet).sort();
 
   const classesMap = new Map();
-  dadosFonte.forEach(item => {
+  dadosFonte.forEach((item) => {
     if (!item.name) return;
     if (!classesMap.has(item.name)) {
-      classesMap.set(item.name, { name: item.name, color: item.color || '#10b981', valoresPorMes: new Map() });
+      classesMap.set(item.name, {
+        name: item.name,
+        color: item.color || '#10b981',
+        valoresPorMes: new Map()
+      });
     }
     classesMap.get(item.name).valoresPorMes.set(item.yearMonth, Number(item.netResult) || 0);
   });
 
   const seriesGeradas = [];
   const coresGeradas = [];
-  classesMap.forEach(classeData => {
-    const dataAlinhada = mesesOrdenados.map(mes => classeData.valoresPorMes.get(mes) || 0);
+  classesMap.forEach((classeData) => {
+    const dataAlinhada = mesesOrdenados.map((mes) => classeData.valoresPorMes.get(mes) || 0);
     seriesGeradas.push({ name: classeData.name, data: dataAlinhada });
     coresGeradas.push(classeData.color);
   });
@@ -289,31 +336,37 @@ const historicoResultadoProcessado = computed(() => {
 
 const historicoResultadoSeries = computed(() => historicoResultadoProcessado.value.series);
 
-const historicoPronto = computed(() => {
-  return historicoResultadoSeries.value && 
-         historicoResultadoSeries.value.length > 0 && 
-         historicoResultadoProcessado.value.meses.length > 0;
-});
+const historicoPronto = computed(
+  () =>
+    historicoResultadoSeries.value.length > 0 &&
+    historicoResultadoProcessado.value.meses.length > 0
+);
 
 const historicoResultadoOptions = computed(() => ({
   chart: { type: 'bar', stacked: true, toolbar: { show: false }, fontFamily: 'inherit' },
   colors: historicoResultadoProcessado.value.cores,
-  grid: { 
-    borderColor: '#334155', 
-    strokeDashArray: 4, 
-    padding: { left: 10, right: 10, bottom: 0, top: 20 },
+  grid: {
+    borderColor: '#334155',
+    strokeDashArray: 4,
+    padding: { left: 10, right: 10, bottom: 0, top: 20 }
   },
-  xaxis: { 
+  xaxis: {
     type: 'category',
     categories: historicoResultadoProcessado.value.meses,
     labels: { style: { colors: '#94a3b8', fontSize: '9px' } }
   },
-  yaxis: { labels: { style: { colors: '#94a3b8', fontSize: '10px' }, formatter: (v) => Math.round(v).toLocaleString('pt-BR') }, show: false },
-  legend: { show: false }, 
+  yaxis: {
+    labels: {
+      style: { colors: '#94a3b8', fontSize: '10px' },
+      formatter: (v) => Math.round(v).toLocaleString('pt-BR')
+    },
+    show: false
+  },
+  legend: { show: false },
   dataLabels: { enabled: false },
-  plotOptions: { 
-    bar: { 
-      borderRadius: 4, 
+  plotOptions: {
+    bar: {
+      borderRadius: 4,
       columnWidth: '65%',
       dataLabels: {
         total: {
@@ -325,46 +378,47 @@ const historicoResultadoOptions = computed(() => ({
             fontSize: '11px',
             fontWeight: 400
           },
-           formatter: function (val) {
+          formatter: (val) => {
             if (!val || val === 0) return '';
             if (Math.abs(val) >= 1000000) {
-              return (val / 1000000).toFixed(1).replace('.', ',') + 'M';
-            } else if (Math.abs(val) >= 1000) {
-              return (val / 1000).toFixed(1).replace('.', ',') + 'k';
+              return `${(val / 1000000).toFixed(1).replace('.', ',')}M`;
             }
-            return val.toFixed(1).replace('.',',');
-          },
-          formatter2: function (val) {
-            return Number(val).toLocaleString('pt-BR', {
-              style: 'currency',
-              currency: 'BRL',
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
-            });
+            if (Math.abs(val) >= 1000) {
+              return `${(val / 1000).toFixed(1).replace('.', ',')}k`;
+            }
+            return val.toFixed(1).replace('.', ',');
           }
         }
       }
-    } 
+    }
   },
-  tooltip: { theme: 'dark', shared: true, intersect: false, y: { formatter: (val) => formatCurrency(val) } }
+  tooltip: {
+    theme: 'dark',
+    shared: true,
+    intersect: false,
+    y: { formatter: (val) => formatCurrency(val) }
+  }
 }));
 
 const evolucaoOptions = computed(() => ({
   chart: { stacked: true, toolbar: { show: false }, fontFamily: 'inherit' },
   stroke: { width: [0, 0, 0, 0, 0, 3], curve: 'smooth' },
   colors: ['#A78BFA', '#F472B6', '#FBBF24', '#60A5FA', '#34D399', '#F87171'],
-  grid: { 
-    borderColor: '#334155', 
-    strokeDashArray: 4, 
-    padding: { left: 10, right: 10, bottom: 0, top: 25 },
+  grid: {
+    borderColor: '#334155',
+    strokeDashArray: 4,
+    padding: { left: 10, right: 10, bottom: 0, top: 25 }
   },
-  xaxis: { categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], labels: { style: { colors: '#94a3b8', fontSize: '10px' } } },
+  xaxis: {
+    categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+    labels: { style: { colors: '#94a3b8', fontSize: '10px' } }
+  },
   yaxis: { labels: { style: { colors: '#94a3b8', fontSize: '10px' } }, show: false },
   legend: { show: false },
   dataLabels: { enabled: false },
-  plotOptions: { 
-    bar: { 
-      borderRadius: 4, 
+  plotOptions: {
+    bar: {
+      borderRadius: 4,
       columnWidth: '65%',
       dataLabels: {
         enabled: true,
@@ -383,33 +437,33 @@ const evolucaoOptions = computed(() => ({
             foreColor: '#1e293b',
             opacity: 0,
             dropShadow: { enabled: false },
-            color: '#1e293b',
+            color: '#1e293b'
           },
-          formatter: function (val) {
+          formatter: (val) => {
             if (!val || val === 0) return '';
-            if (val >= 1000000) {
-              return (val / 1000000).toFixed(0).replace('.', ',') + 'M';
-            } else if (val >= 1000) {
-              return (val / 1000).toFixed(0).replace('.', ',') + 'k';
-            }
+            if (val >= 1000000) return `${(val / 1000000).toFixed(0).replace('.', ',')}M`;
+            if (val >= 1000) return `${(val / 1000).toFixed(0).replace('.', ',')}k`;
             return val.toFixed(0);
           }
         }
       }
-    } 
+    }
   },
   tooltip: {
-    theme: 'dark', 
+    theme: 'dark',
     shared: true,
-    custom: function({ series, dataPointIndex, w }) {
+    custom: ({ series, dataPointIndex, w }) => {
       let total = 0;
-      let html = `<div class="custom-tooltip-box"><div class="tooltip-header">${w.globals.categoryLabels[dataPointIndex]} ${anoVisualizado.value}</div><div class="tooltip-body">`;
+      const mesLabel = escapeHtml(w.globals.categoryLabels[dataPointIndex]);
+      let html = `<div class="custom-tooltip-box"><div class="tooltip-header">${mesLabel} ${anoVisualizado.value}</div><div class="tooltip-body">`;
       w.config.series.forEach((s, idx) => {
-        const val = series[idx][dataPointIndex];
+        const val = series[idx][dataPointIndex] || 0;
         if (s.type === 'column') total += val;
-        html += `<div class="tooltip-row"><span class="dot" style="background:${w.globals.colors[idx]}"></span><span>${s.name}:</span><span class="value">${formatCurrency(val)}</span></div>`;
+        const dotColor = escapeHtml(w.globals.colors[idx]);
+        const serieName = escapeHtml(s.name);
+        html += `<div class="tooltip-row"><span class="dot" style="background:${dotColor}"></span><span>${serieName}:</span><span class="value">${formatCurrency(val)}</span></div>`;
       });
-      return html + `<div class="tooltip-total"><span>TOTAL:</span><span>${formatCurrency(total)}</span></div></div></div>`;
+      return `${html}<div class="tooltip-total"><span>TOTAL:</span><span>${formatCurrency(total)}</span></div></div></div>`;
     }
   }
 }));
@@ -417,7 +471,7 @@ const evolucaoOptions = computed(() => ({
 let refreshInterval = null;
 
 onMounted(() => {
-  fetchHistorico();
+  atualizarTudo();
   const INTERVALO = 10 * 60 * 1000;
   refreshInterval = setInterval(() => {
     atualizarTudo();
@@ -428,25 +482,34 @@ onUnmounted(() => {
   if (refreshInterval) clearInterval(refreshInterval);
 });
 
-// Funções do Waterfall com tratamento seguro de dados nulos
 const criarSerieWaterfall = (propriedade) => {
-  if (!dadosResultado.value || !Array.isArray(dadosResultado.value)) return [];
-  
+  if (!Array.isArray(dadosResultado.value) || dadosResultado.value.length === 0) return [];
+
   let runningTotal = 0;
-  const data = dadosResultado.value.map(item => {
-    const valor = Number(item[propriedade]) || 0;
+  const itens = dadosResultado.value.map((item) => {
+    const delta = Number(item[propriedade]) || 0;
     const start = runningTotal;
-    runningTotal += valor;
+    runningTotal += delta;
     const end = runningTotal;
-    
+
     return {
       x: item.classe,
       y: [start, end],
-      fillColor: item.cor || (valor >= 0 ? '#10b981' : '#f87171')
+      delta,
+      isTotal: false,
+      fillColor: delta >= 0 ? '#10b981' : '#ef4444'
     };
   });
 
-  return [{ name: 'Waterfall', data }];
+  itens.push({
+    x: MODAL_TOTAL_LABEL,
+    y: [0, runningTotal],
+    delta: runningTotal,
+    isTotal: true,
+    fillColor: runningTotal >= 0 ? '#3b82f6' : '#f97171'
+  });
+
+  return [{ name: 'Waterfall', data: itens }];
 };
 
 const diaSeriesWaterfall = computed(() => criarSerieWaterfall('dia'));
@@ -454,56 +517,71 @@ const mesSeriesWaterfall = computed(() => criarSerieWaterfall('mes'));
 const anoSeriesWaterfall = computed(() => criarSerieWaterfall('ano'));
 
 const generateWaterfallOptionsForType = (tipo) => ({
-  chart: { 
-    type: 'rangeBar', 
-    toolbar: { show: false }, 
+  chart: {
+    type: 'rangeBar',
+    toolbar: { show: false },
     fontFamily: 'inherit',
     events: {
       dataPointSelection: (event, chartContext, config) => {
-        const item = dadosResultado.value?.[config.dataPointIndex];
-        if (item) {
-          abrirPeloGrafico({ classe: item.classe, tipo });
-        }
+        const ponto = config?.w?.config?.series?.[0]?.data?.[config.dataPointIndex];
+        if (!ponto || ponto.isTotal) return;
+        abrirPeloGrafico({ classe: ponto.x, tipo });
       }
     }
   },
-  grid: { 
-    borderColor: '#334155', 
-    strokeDashArray: 4, 
-    padding: { top: 20, right: 10, bottom: 0, left: 10 },
+  grid: {
+    borderColor: '#334155',
+    strokeDashArray: 4,
+    padding: { top: 20, right: 10, bottom: 24, left: 10 }
   },
-  plotOptions: { 
-    bar: { 
+  plotOptions: {
+    bar: {
       horizontal: false,
-      borderRadius: 4, 
-      columnWidth: '70%',
-      isUserDataInverted: true
-    } 
+      borderRadius: 4,
+      columnWidth: '70%'
+    }
   },
   xaxis: {
-    categories: dadosResultado.value?.map(item => item.classe) || [], 
-    labels: { show: true, rotate: -45, rotateAlways: true, style: { colors: '#94a3b8', fontSize: '9px' } }
+    categories: [
+      ...(dadosResultado.value?.map((item) => item.classe) || []),
+      MODAL_TOTAL_LABEL
+    ],
+    labels: {
+      show: true,
+      rotate: -45,
+      rotateAlways: true,
+      style: { colors: '#94a3b8', fontSize: '9px' }
+    }
   },
   yaxis: { show: false },
   legend: { show: false },
   tooltip: {
     theme: 'dark',
-    custom: function({ seriesIndex, dataPointIndex, w }) {
-      const item = dadosResultado.value?.[dataPointIndex];
+    custom: ({ seriesIndex, dataPointIndex, w }) => {
       const dataPoint = w.config.series?.[seriesIndex]?.data?.[dataPointIndex];
       if (!dataPoint) return '';
-      const [start, end] = dataPoint.y;
-      const variacao = end - start;
-      const label = dataPoint.x;
-      const statusColor = item?.cor || (variacao >= 0 ? '#10b981' : '#f87171');
-      
+
+      const isTotal = Boolean(dataPoint.isTotal);
+      const delta = Number(dataPoint.delta) || 0;
+      const [, end] = Array.isArray(dataPoint.y) ? dataPoint.y : [0, delta];
+      const label = escapeHtml(dataPoint.x);
+      const statusColor = isTotal
+        ? (delta >= 0 ? '#3b82f6' : '#f97171')
+        : (delta >= 0 ? '#10b981' : '#ef4444');
+
+      const tituloLinha = isTotal ? 'Resultado Efetivo (Total)' : 'Variação';
+      const sinal = delta > 0 ? '+' : '';
+      const linhaAcumulado = isTotal
+        ? ''
+        : `<div style="color: #94a3b8; font-size: 10px; border-top: 1px solid #334155; padding-top: 4px;">Acumulado: ${formatCurrency(end)}</div>`;
+
       return `<div style="background: #1a1c24; border: 1px solid #334155; padding: 10px; border-radius: 8px;">
                 <div style="color: #94a3b8; font-size: 10px; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">${label}</div>
                 <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
                   <span style="width: 8px; height: 8px; border-radius: 50%; background-color: ${statusColor};"></span>
-                  <span style="color: #f1f5f9; font-size: 12px;">Variação: ${formatCurrency(variacao)}</span>
+                  <span style="color: #f1f5f9; font-size: 12px;">${tituloLinha}: ${sinal}${formatCurrency(delta)}</span>
                 </div>
-                <div style="color: #94a3b8; font-size: 10px; border-top: 1px solid #334155; padding-top: 4px;">Total Acumulado: ${formatCurrency(end)}</div>
+                ${linhaAcumulado}
               </div>`;
     }
   }
