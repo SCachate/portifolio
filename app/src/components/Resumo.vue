@@ -497,7 +497,7 @@ const criarSerieWaterfall = (propriedade) => {
       y: [start, end],
       delta,
       isTotal: false,
-      fillColor: delta >= 0 ? '#10b981' : '#ef4444'
+      fillColor: item.cor || (delta >= 0 ? '#10b981' : '#ef4444')
     };
   });
 
@@ -564,10 +564,13 @@ const generateWaterfallOptionsForType = (tipo) => ({
       const isTotal = Boolean(dataPoint.isTotal);
       const delta = Number(dataPoint.delta) || 0;
       const [, end] = Array.isArray(dataPoint.y) ? dataPoint.y : [0, delta];
+      const item = dadosResultado.value?.[dataPointIndex];
       const label = escapeHtml(dataPoint.x);
-      const statusColor = isTotal
-        ? (delta >= 0 ? '#3b82f6' : '#f97171')
-        : (delta >= 0 ? '#10b981' : '#ef4444');
+      const statusColor = escapeHtml(
+        isTotal
+          ? (delta >= 0 ? '#3b82f6' : '#f97171')
+          : (item?.cor || (delta >= 0 ? '#10b981' : '#ef4444'))
+      );
 
       const tituloLinha = isTotal ? 'Resultado Efetivo (Total)' : 'Variação';
       const sinal = delta > 0 ? '+' : '';
