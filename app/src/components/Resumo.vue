@@ -381,6 +381,19 @@ const diaSeriesWaterfall = computed(() => criarSerieWaterfall('dia'));
 const mesSeriesWaterfall = computed(() => criarSerieWaterfall('mes'));
 const anoSeriesWaterfall = computed(() => criarSerieWaterfall('ano'));
 
+const obterPathsDasBarras = (el) => {
+  const serieGroup =
+    el.querySelector('.apexcharts-series[data\\:realIndex="0"]') ||
+    el.querySelector('.apexcharts-series');
+  if (!serieGroup) return [];
+
+  return Array.from(serieGroup.querySelectorAll('path')).filter((path) => {
+    const d = path.getAttribute('d') || '';
+    const box = path.getBoundingClientRect();
+    return d.length > 0 && box.width > 0;
+  });
+};
+
 const calcularConectores = (containerEl, serieData, destinoRef) => {
   const el = containerEl?.value;
   const serie = serieData?.[0]?.data;
@@ -388,27 +401,51 @@ const calcularConectores = (containerEl, serieData, destinoRef) => {
     destinoRef.value = [];
     return;
   }
-  const rects = Array.from(el.querySelectorAll('.apexcharts-series[data\\:realIndex="0"] .apexcharts-bar-area path'));
-  if (rects.length < 2) {
+
+  const paths = obterPathsDasBarras(el);
+  if (paths.length < 2) {
     destinoRef.value = [];
     return;
   }
+
   const containerRect = el.getBoundingClientRect();
-  const boxes = rects.map((path) => path.getBoundingClientRect());
+
+  // Mapeia cada path ao índice de categoria mais próximo pelo centro X
+  const pontosRenderizados = paths
+    .map((path) => {
+      const box = path.getBoundingClientRect();
+      return {
+        box,
+        centerX: (box.left + box.right) / 2 - containerRect.left
+      };
+    })
+    .sort((a, b) => a.centerX - b.centerX);
+
   const segmentos = [];
   let ultimoY = null;
-  for (let i = 0; i < serie.length - 1; i++) {
-    const atual = serie[i];
-    const boxAtual = boxes[i];
-    const boxProx = boxes[i + 1];
-    if (!atual || !boxAtual || !boxProx) continue;
+
+  for (let i = 0; i < pontosRenderizados.length - 1; i++) {
+    const atual = pontosRenderizados[i];
+    const prox = pontosRenderizados[i + 1];
+    const itemSerie = serie[i];
+
+    const yBase =
+      itemSerie && itemSerie.end >= itemSerie.start ? atual.box.top : atual.box.bottom;
     const yNivel =
-      atual.delta === 0 && ultimoY !== null
+      itemSerie?.delta === 0 && ultimoY !== null
         ? ultimoY
-        : (atual.end >= atual.start ? boxAtual.top : boxAtual.bottom) - containerRect.top;
+        : yBase - containerRect.top;
+
     ultimoY = yNivel;
-    segmentos.push({ x1: boxAtual.right - containerRect.left, y1: yNivel, x2: boxProx.left - containerRect.left, y2: yNivel });
+
+    segmentos.push({
+      x1: atual.box.right - containerRect.left,
+      y1: yNivel,
+      x2: prox.box.left - containerRect.left,
+      y2: yNivel
+    });
   }
+
   destinoRef.value = segmentos;
 };
 
@@ -538,4 +575,11 @@ onUnmounted(() => {
 :deep(.flex-grow-loader > div) { flex: 1; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .chart-wrapper-dynamic { flex: 1; height: 100%; width: 100%; min-height: 180px; }
 @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
+
+.waterfall-connectors line {
+  stroke: #94a3b8;
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  opacity: 0.75;
+}
 </style>
