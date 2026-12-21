@@ -5,18 +5,23 @@
 
       <button
         @click="atualizarTudo"
-        :disabled="loading"
+        :disabled="carregandoGlobal"
         class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white text-sm font-medium rounded-lg transition-all duration-200 shadow-md active:scale-95"
       >
         <svg
-          v-if="!loading"
+          v-if="!carregandoGlobal"
           xmlns="http://www.w3.org/2000/svg"
           class="h-4 w-4"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
         >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+          />
         </svg>
 
         <svg
@@ -26,11 +31,22 @@
           fill="none"
           viewBox="0 0 24 24"
         >
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          />
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          />
         </svg>
 
-        <span>{{ loading ? 'Atualizando...' : 'Atualizar' }}</span>
+        <span>{{ carregandoGlobal ? 'Atualizando...' : 'Atualizar' }}</span>
       </button>
     </div>
 
@@ -95,7 +111,7 @@
         </div>
       </div>
 
-      <div class="chart-card">
+      <div class="chart-card flex-col-container">
         <AsyncLoader
           :loading="loadingResultado"
           :error="errorResultado"
@@ -105,13 +121,34 @@
           <span :class="['result-value', totaisResultado.dia >= 0 ? 'text-emerald-400' : 'text-red-400']">
             {{ formatCurrency(totaisResultado.dia) }}
           </span>
-          <div class="chart-wrapper-dynamic">
-            <apexchart type="rangeBar" height="100%" width="100%" :options="waterfallOptionsDia" :series="diaSeriesWaterfall" />
+          <div class="card-body-v2">
+            <div ref="waterfallDiaRef" class="chart-wrapper-dynamic waterfall-wrapper relative">
+              <apexchart
+                type="rangeBar"
+                height="100%"
+                width="100%"
+                :options="waterfallOptionsDia"
+                :series="diaSeriesWaterfall"
+              />
+              <svg class="waterfall-connectors" aria-hidden="true">
+                <line
+                  v-for="(seg, idx) in conectoresDia"
+                  :key="idx"
+                  :x1="seg.x1"
+                  :y1="seg.y1"
+                  :x2="seg.x2"
+                  :y2="seg.y2"
+                  stroke="#64748b"
+                  stroke-width="1"
+                  stroke-dasharray="3 3"
+                />
+              </svg>
+            </div>
           </div>
         </AsyncLoader>
       </div>
 
-      <div class="chart-card">
+      <div class="chart-card flex-col-container">
         <AsyncLoader
           :loading="loadingResultado"
           :error="errorResultado"
@@ -121,13 +158,34 @@
           <span :class="['result-value', totaisResultado.mes >= 0 ? 'text-emerald-400' : 'text-red-400']">
             {{ formatCurrency(totaisResultado.mes) }}
           </span>
-          <div class="chart-wrapper-dynamic">
-            <apexchart type="rangeBar" height="100%" width="100%" :options="waterfallOptionsMes" :series="mesSeriesWaterfall" />
+          <div class="card-body-v2">
+            <div ref="waterfallMesRef" class="chart-wrapper-dynamic waterfall-wrapper relative">
+              <apexchart
+                type="rangeBar"
+                height="100%"
+                width="100%"
+                :options="waterfallOptionsMes"
+                :series="mesSeriesWaterfall"
+              />
+              <svg class="waterfall-connectors" aria-hidden="true">
+                <line
+                  v-for="(seg, idx) in conectoresMes"
+                  :key="idx"
+                  :x1="seg.x1"
+                  :y1="seg.y1"
+                  :x2="seg.x2"
+                  :y2="seg.y2"
+                  stroke="#64748b"
+                  stroke-width="1"
+                  stroke-dasharray="3 3"
+                />
+              </svg>
+            </div>
           </div>
         </AsyncLoader>
       </div>
 
-      <div class="chart-card">
+      <div class="chart-card flex-col-container">
         <AsyncLoader
           :loading="loadingResultado"
           :error="errorResultado"
@@ -137,8 +195,29 @@
           <span :class="['result-value', totaisResultado.ano >= 0 ? 'text-emerald-400' : 'text-red-400']">
             {{ formatCurrency(totaisResultado.ano) }}
           </span>
-          <div class="chart-wrapper-dynamic">
-            <apexchart type="rangeBar" height="100%" width="100%" :options="waterfallOptionsAno" :series="anoSeriesWaterfall" />
+          <div class="card-body-v2">
+            <div ref="waterfallAnoRef" class="chart-wrapper-dynamic waterfall-wrapper relative">
+              <apexchart
+                type="rangeBar"
+                height="100%"
+                width="100%"
+                :options="waterfallOptionsAno"
+                :series="anoSeriesWaterfall"
+              />
+              <svg class="waterfall-connectors" aria-hidden="true">
+                <line
+                  v-for="(seg, idx) in conectoresAno"
+                  :key="idx"
+                  :x1="seg.x1"
+                  :y1="seg.y1"
+                  :x2="seg.x2"
+                  :y2="seg.y2"
+                  stroke="#64748b"
+                  stroke-width="1"
+                  stroke-dasharray="3 3"
+                />
+              </svg>
+            </div>
           </div>
         </AsyncLoader>
       </div>
@@ -150,7 +229,7 @@
     :tipo="filtrosAtivos.tipo"
     :classeSelecionada="filtrosAtivos.classe"
     :listaClasses="listaClassesModal"
-    @update:classe="(v) => filtrosAtivos.classe = v"
+    @update:classe="(v) => (filtrosAtivos.classe = v)"
   >
     <template #default="{ periodo }">
       <p class="text-slate-400">Exibindo dados de {{ periodo.inicio }} até {{ periodo.fim }}</p>
@@ -159,7 +238,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { useApi } from '../composables/useApi';
 import AsyncLoader from './AsyncLoader.vue';
 import ModalDetalhamento from './ModalDetalhamento.vue';
@@ -169,6 +248,14 @@ const MODAL_TOTAL_LABEL = 'Resultado';
 const modalAberto = ref(false);
 const filtrosAtivos = ref({ classe: '', tipo: '' });
 const atualizando = ref(false);
+
+const waterfallDiaRef = ref(null);
+const waterfallMesRef = ref(null);
+const waterfallAnoRef = ref(null);
+
+const conectoresDia = ref([]);
+const conectoresMes = ref([]);
+const conectoresAno = ref([]);
 
 const escapeHtml = (value) =>
   String(value ?? '')
@@ -210,6 +297,15 @@ const {
   fetchData: fetchHistorico
 } = useApi('/dashboard/historico');
 
+const carregandoGlobal = computed(
+  () =>
+    atualizando.value ||
+    loading.value ||
+    loadingEvolucao.value ||
+    loadingResultado.value ||
+    loadingHistorico.value
+);
+
 const listaClassesModal = computed(() =>
   (dadosResultado.value || [])
     .map((item) => item.classe)
@@ -248,7 +344,7 @@ const series = computed(() => data.value?.map((item) => Number(item.valor) || 0)
 const chartOptions = computed(() => ({
   chart: { type: 'donut' },
   labels: data.value?.map((item) => item.classe) || [],
-  colors: data.value?.map((item) => item.color || '#60a5fa') || [],
+  colors: data.value?.map((item) => item.color || item.cor || '#60a5fa') || [],
   legend: { show: false },
   stroke: { show: false },
   plotOptions: {
@@ -290,12 +386,15 @@ const evolucaoSeries = computed(() =>
 
 const totaisResultado = computed(() => {
   if (!Array.isArray(dadosResultado.value)) return { dia: 0, mes: 0, ano: 0 };
-  return dadosResultado.value.reduce((acc, item) => {
-    acc.dia += Number(item.dia) || 0;
-    acc.mes += Number(item.mes) || 0;
-    acc.ano += Number(item.ano) || 0;
-    return acc;
-  }, { dia: 0, mes: 0, ano: 0 });
+  return dadosResultado.value.reduce(
+    (acc, item) => {
+      acc.dia += Number(item.dia) || 0;
+      acc.mes += Number(item.mes) || 0;
+      acc.ano += Number(item.ano) || 0;
+      return acc;
+    },
+    { dia: 0, mes: 0, ano: 0 }
+  );
 });
 
 const historicoResultadoProcessado = computed(() => {
@@ -316,7 +415,7 @@ const historicoResultadoProcessado = computed(() => {
     if (!classesMap.has(item.name)) {
       classesMap.set(item.name, {
         name: item.name,
-        color: item.color || '#10b981',
+        color: item.color || item.cor || '#10b981',
         valoresPorMes: new Map()
       });
     }
@@ -468,20 +567,6 @@ const evolucaoOptions = computed(() => ({
   }
 }));
 
-let refreshInterval = null;
-
-onMounted(() => {
-  atualizarTudo();
-  const INTERVALO = 10 * 60 * 1000;
-  refreshInterval = setInterval(() => {
-    atualizarTudo();
-  }, INTERVALO);
-});
-
-onUnmounted(() => {
-  if (refreshInterval) clearInterval(refreshInterval);
-});
-
 const criarSerieWaterfall = (propriedade) => {
   if (!Array.isArray(dadosResultado.value) || dadosResultado.value.length === 0) return [];
 
@@ -489,21 +574,28 @@ const criarSerieWaterfall = (propriedade) => {
   const itens = dadosResultado.value.map((item) => {
     const delta = Number(item[propriedade]) || 0;
     const start = runningTotal;
-    runningTotal += delta;
-    const end = runningTotal;
+    const end = runningTotal + delta;
+    runningTotal = end;
+
+    const corBase = item.color || item.cor;
+    const fillColor = corBase || (delta >= 0 ? '#10b981' : '#ef4444');
 
     return {
       x: item.classe,
-      y: [start, end],
+      y: [Math.min(start, end), Math.max(start, end)],
+      start,
+      end,
       delta,
       isTotal: false,
-      fillColor: item.cor || (delta >= 0 ? '#10b981' : '#ef4444')
+      fillColor
     };
   });
 
   itens.push({
     x: MODAL_TOTAL_LABEL,
     y: [0, runningTotal],
+    start: 0,
+    end: runningTotal,
     delta: runningTotal,
     isTotal: true,
     fillColor: runningTotal >= 0 ? '#3b82f6' : '#f97171'
@@ -516,16 +608,81 @@ const diaSeriesWaterfall = computed(() => criarSerieWaterfall('dia'));
 const mesSeriesWaterfall = computed(() => criarSerieWaterfall('mes'));
 const anoSeriesWaterfall = computed(() => criarSerieWaterfall('ano'));
 
+const calcularConectores = (containerEl, serieData, destinoRef) => {
+  const el = containerEl?.value;
+  const serie = serieData?.[0]?.data;
+  if (!el || !Array.isArray(serie) || serie.length < 2) {
+    destinoRef.value = [];
+    return;
+  }
+
+  const rects = Array.from(
+    el.querySelectorAll('.apexcharts-series[data\\:realIndex="0"] .apexcharts-bar-area path')
+  );
+  if (rects.length < 2) {
+    destinoRef.value = [];
+    return;
+  }
+
+  const containerRect = el.getBoundingClientRect();
+  const boxes = rects.map((path) => path.getBoundingClientRect());
+  const segmentos = [];
+  let ultimoY = null;
+
+  for (let i = 0; i < serie.length - 1; i++) {
+    const atual = serie[i];
+    const boxAtual = boxes[i];
+    const boxProx = boxes[i + 1];
+    if (!atual || !boxAtual || !boxProx) continue;
+
+    let yNivel;
+    if (atual.delta === 0 && ultimoY !== null) {
+      yNivel = ultimoY;
+    } else {
+      const usaTopo = atual.end >= atual.start;
+      yNivel = (usaTopo ? boxAtual.top : boxAtual.bottom) - containerRect.top;
+    }
+    ultimoY = yNivel;
+
+    segmentos.push({
+      x1: boxAtual.right - containerRect.left,
+      y1: yNivel,
+      x2: boxProx.left - containerRect.left,
+      y2: yNivel
+    });
+  }
+
+  destinoRef.value = segmentos;
+};
+
+const atualizarTodosConectores = async () => {
+  await nextTick();
+  requestAnimationFrame(() => {
+    calcularConectores(waterfallDiaRef, diaSeriesWaterfall.value, conectoresDia);
+    calcularConectores(waterfallMesRef, mesSeriesWaterfall.value, conectoresMes);
+    calcularConectores(waterfallAnoRef, anoSeriesWaterfall.value, conectoresAno);
+  });
+};
+
+const categoriasWaterfall = computed(() => [
+  ...(dadosResultado.value?.map((item) => item.classe) || []),
+  MODAL_TOTAL_LABEL
+]);
+
 const generateWaterfallOptionsForType = (tipo) => ({
   chart: {
     type: 'rangeBar',
     toolbar: { show: false },
     fontFamily: 'inherit',
     events: {
+      animationEnd: () => {
+        atualizarTodosConectores();
+      },
       dataPointSelection: (event, chartContext, config) => {
         const ponto = config?.w?.config?.series?.[0]?.data?.[config.dataPointIndex];
         if (!ponto || ponto.isTotal) return;
         abrirPeloGrafico({ classe: ponto.x, tipo });
+        chartContext?.toggleDataPointSelection?.(config.seriesIndex, config.dataPointIndex);
       }
     }
   },
@@ -542,10 +699,7 @@ const generateWaterfallOptionsForType = (tipo) => ({
     }
   },
   xaxis: {
-    categories: [
-      ...(dadosResultado.value?.map((item) => item.classe) || []),
-      MODAL_TOTAL_LABEL
-    ],
+    categories: categoriasWaterfall.value,
     labels: {
       show: true,
       rotate: -45,
@@ -563,13 +717,13 @@ const generateWaterfallOptionsForType = (tipo) => ({
 
       const isTotal = Boolean(dataPoint.isTotal);
       const delta = Number(dataPoint.delta) || 0;
-      const [, end] = Array.isArray(dataPoint.y) ? dataPoint.y : [0, delta];
-      const item = dadosResultado.value?.[dataPointIndex];
+      const end = Number.isFinite(Number(dataPoint.end))
+        ? Number(dataPoint.end)
+        : (Array.isArray(dataPoint.y) ? dataPoint.y[1] : delta);
+
       const label = escapeHtml(dataPoint.x);
       const statusColor = escapeHtml(
-        isTotal
-          ? (delta >= 0 ? '#3b82f6' : '#f97171')
-          : (item?.cor || (delta >= 0 ? '#10b981' : '#ef4444'))
+        dataPoint.fillColor || (isTotal ? (delta >= 0 ? '#3b82f6' : '#f97171') : (delta >= 0 ? '#10b981' : '#ef4444'))
       );
 
       const tituloLinha = isTotal ? 'Resultado Efetivo (Total)' : 'Variação';
@@ -593,6 +747,41 @@ const generateWaterfallOptionsForType = (tipo) => ({
 const waterfallOptionsDia = computed(() => generateWaterfallOptionsForType('dia'));
 const waterfallOptionsMes = computed(() => generateWaterfallOptionsForType('mes'));
 const waterfallOptionsAno = computed(() => generateWaterfallOptionsForType('ano'));
+
+let refreshInterval = null;
+let resizeObserver = null;
+
+const observarWaterfalls = () => {
+  if (typeof ResizeObserver === 'undefined') return;
+  resizeObserver?.disconnect();
+  resizeObserver = new ResizeObserver(() => atualizarTodosConectores());
+  [waterfallDiaRef.value, waterfallMesRef.value, waterfallAnoRef.value].forEach((el) => {
+    if (el) resizeObserver.observe(el);
+  });
+};
+
+watch(
+  [diaSeriesWaterfall, mesSeriesWaterfall, anoSeriesWaterfall, loadingResultado],
+  async () => {
+    await atualizarTodosConectores();
+    observarWaterfalls();
+  },
+  { deep: true }
+);
+
+onMounted(async () => {
+  await atualizarTudo();
+  observarWaterfalls();
+  const INTERVALO = 10 * 60 * 1000;
+  refreshInterval = setInterval(() => {
+    atualizarTudo();
+  }, INTERVALO);
+});
+
+onUnmounted(() => {
+  if (refreshInterval) clearInterval(refreshInterval);
+  resizeObserver?.disconnect();
+});
 </script>
 
 <style scoped>
@@ -605,7 +794,18 @@ const waterfallOptionsAno = computed(() => generateWaterfallOptionsForType('ano'
 .card-body-v2 { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .flex-grow-loader { flex: 1; display: flex; flex-direction: column; width: 100%; }
 :deep(.flex-grow-loader > div) { flex: 1; display: flex; flex-direction: column; height: 100%; }
-.chart-wrapper-dynamic { flex: 1; height: 100%; width: 100%; min-height: 210px; }
+.chart-wrapper-dynamic { flex: 1; height: 100%; width: 100%; min-height: 180px; }
+.waterfall-wrapper :deep(.apexcharts-series[data\:realIndex="0"] .apexcharts-bar-area path) {
+  cursor: pointer;
+}
+.waterfall-connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
 :deep(.custom-tooltip-box) { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; min-width: 180px; }
 :deep(.tooltip-header) { border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 8px; color: #f1f5f9; font-weight: bold; }
 :deep(.tooltip-row) { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; }
