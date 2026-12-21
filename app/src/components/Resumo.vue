@@ -579,7 +579,7 @@ onUnmounted(() => {
 .waterfall-connectors line {
   stroke: #94a3b8;
   stroke-width: 1.25;
-  stroke-dasharray: 3 3;
-  opacity: 0.75;
+  stroke-dasharray: 2 3;
+  opacity: 0.85;
 }
 </style>
