@@ -8,6 +8,44 @@
         :disabled="carregandoGlobal"
         class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white text-sm font-medium rounded-lg transition-all duration-200 shadow-md active:scale-95"
       >
+        <svg
+          v-if="!carregandoGlobal"
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+          />
+        </svg>
+
+        <svg
+          v-else
+          class="animate-spin h-4 w-4 text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          />
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          />
+        </svg>
+
         <span>{{ carregandoGlobal ? 'Atualizando...' : 'Atualizar' }}</span>
       </button>
     </div>
@@ -51,7 +89,7 @@
         <h3 class="chart-title mb-4">Resultado por Classe (Histórico)</h3>
         <div class="card-body-v2">
           <AsyncLoader :loading="loadingHistorico" :error="errorHistorico" class="flex-grow-loader">
-            <div class="chart-wrapper-dynamic">
+            <div class="chart-wrapper-dynamic chart-historico">
               <apexchart
                 v-if="historicoPronto"
                 type="bar"
@@ -93,9 +131,10 @@
                 :y1="seg.y1"
                 :x2="seg.x2"
                 :y2="seg.y2"
-                stroke="#64748b"
-                stroke-width="1"
+                stroke="#94a3b8"
+                stroke-width="1.25"
                 stroke-dasharray="3 3"
+                opacity="0.75"
               />
             </svg>
           </div>
@@ -127,9 +166,10 @@
                 :y1="seg.y1"
                 :x2="seg.x2"
                 :y2="seg.y2"
-                stroke="#64748b"
-                stroke-width="1"
+                stroke="#94a3b8"
+                stroke-width="1.25"
                 stroke-dasharray="3 3"
+                opacity="0.75"
               />
             </svg>
           </div>
@@ -161,9 +201,10 @@
                 :y1="seg.y1"
                 :x2="seg.x2"
                 :y2="seg.y2"
-                stroke="#64748b"
-                stroke-width="1"
+                stroke="#94a3b8"
+                stroke-width="1.25"
                 stroke-dasharray="3 3"
+                opacity="0.75"
               />
             </svg>
           </div>
@@ -223,21 +264,58 @@ const { data, loading, error, fetchData: fetchResumo } = useApi('/dashboard/resu
 const anoVisualizado = ref(new Date().getFullYear());
 const urlEvolucao = computed(() => `/dashboard/evolucao?ano=${anoVisualizado.value}`);
 
-const { data: dadosEvolucao, loading: loadingEvolucao, error: errorEvolucao, fetchData: fetchEvolucao } = useApi(urlEvolucao);
-const { data: dadosResultado, loading: loadingResultado, error: errorResultado, fetchData: fetchResultado } = useApi('/dashboard/resultado');
-const { data: dadosHistoricoBackend, loading: loadingHistorico, error: errorHistorico, fetchData: fetchHistorico } = useApi('/dashboard/historico');
+const {
+  data: dadosEvolucao,
+  loading: loadingEvolucao,
+  error: errorEvolucao,
+  fetchData: fetchEvolucao
+} = useApi(urlEvolucao);
+
+const {
+  data: dadosResultado,
+  loading: loadingResultado,
+  error: errorResultado,
+  fetchData: fetchResultado
+} = useApi('/dashboard/resultado');
+
+const {
+  data: dadosHistoricoBackend,
+  loading: loadingHistorico,
+  error: errorHistorico,
+  fetchData: fetchHistorico
+} = useApi('/dashboard/historico');
 
 const carregandoGlobal = computed(
-  () => atualizando.value || loading.value || loadingEvolucao.value || loadingResultado.value || loadingHistorico.value
+  () =>
+    atualizando.value ||
+    loading.value ||
+    loadingEvolucao.value ||
+    loadingResultado.value ||
+    loadingHistorico.value
 );
 
 const listaClassesModal = computed(() =>
-  (dadosResultado.value || []).map((item) => item.classe).filter((c) => c && c !== MODAL_TOTAL_LABEL)
+  (dadosResultado.value || [])
+    .map((item) => item.classe)
+    .filter((c) => c && c !== MODAL_TOTAL_LABEL)
 );
 
 const formatCurrency = (val) => {
   if (val === undefined || val === null || Number.isNaN(Number(val))) return 'R$ 0,00';
   return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+};
+
+const formatCompactTotal = (val) => {
+  const num = Number(val);
+  if (!num || Number.isNaN(num)) return '';
+  const abs = Math.abs(num);
+  if (abs >= 1000000) {
+    return `${(num / 1000000).toFixed(1).replace('.', ',')}M`;
+  }
+  if (abs >= 1000) {
+    return `${(num / 1000).toFixed(1).replace('.', ',')}K`;
+  }
+  return num.toFixed(2).replace('.', ',');
 };
 
 const atualizarTudo = async () => {
@@ -269,12 +347,15 @@ const chartOptions = computed(() => ({
             label: 'TOTAL',
             color: '#94a3b8',
             formatter: (w) =>
-              w.globals.seriesTotals.reduce((a, b) => a + b, 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+              w.globals.seriesTotals
+                .reduce((a, b) => a + b, 0)
+                .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
           },
           value: {
             show: true,
             color: '#fff',
-            formatter: (val) => (parseFloat(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+            formatter: (val) =>
+              (parseFloat(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
           }
         }
       }
@@ -299,13 +380,19 @@ const totaisResultado = computed(() => {
 
 const historicoResultadoProcessado = computed(() => {
   const dadosFonte = dadosHistoricoBackend.value;
-  if (!Array.isArray(dadosFonte) || dadosFonte.length === 0) return { meses: [], series: [], cores: [] };
+  if (!Array.isArray(dadosFonte) || dadosFonte.length === 0) {
+    return { meses: [], series: [], cores: [] };
+  }
   const mesesOrdenados = Array.from(new Set(dadosFonte.map((i) => i.yearMonth).filter(Boolean))).sort();
   const classesMap = new Map();
   dadosFonte.forEach((item) => {
     if (!item.name) return;
     if (!classesMap.has(item.name)) {
-      classesMap.set(item.name, { name: item.name, color: item.color || item.cor || '#10b981', valoresPorMes: new Map() });
+      classesMap.set(item.name, {
+        name: item.name,
+        color: item.color || item.cor || '#10b981',
+        valoresPorMes: new Map()
+      });
     }
     classesMap.get(item.name).valoresPorMes.set(item.yearMonth, Number(item.netResult) || 0);
   });
@@ -320,30 +407,127 @@ const historicoResultadoProcessado = computed(() => {
 });
 
 const historicoResultadoSeries = computed(() => historicoResultadoProcessado.value.series);
-const historicoPronto = computed(() => historicoResultadoSeries.value.length > 0 && historicoResultadoProcessado.value.meses.length > 0);
+const historicoPronto = computed(
+  () =>
+    historicoResultadoSeries.value.length > 0 &&
+    historicoResultadoProcessado.value.meses.length > 0
+);
 
 const historicoResultadoOptions = computed(() => ({
   chart: { type: 'bar', stacked: true, toolbar: { show: false }, fontFamily: 'inherit' },
   colors: historicoResultadoProcessado.value.cores,
-  grid: { borderColor: '#334155', strokeDashArray: 4, padding: { left: 6, right: 6, bottom: 0, top: 16 } },
-  xaxis: { type: 'category', categories: historicoResultadoProcessado.value.meses, labels: { style: { colors: '#94a3b8', fontSize: '9px' } } },
+  grid: {
+    borderColor: '#334155',
+    strokeDashArray: 4,
+    padding: { left: 6, right: 6, bottom: 0, top: 20 }
+  },
+  xaxis: {
+    type: 'category',
+    categories: historicoResultadoProcessado.value.meses,
+    labels: { style: { colors: '#94a3b8', fontSize: '9px' } }
+  },
   yaxis: { show: false },
   legend: { show: false },
   dataLabels: { enabled: false },
-  plotOptions: { bar: { borderRadius: 4, columnWidth: '68%' } },
-  tooltip: { theme: 'dark', shared: true, intersect: false, y: { formatter: (val) => formatCurrency(val) } }
+  plotOptions: {
+    bar: {
+      borderRadius: 4,
+      columnWidth: '68%',
+      dataLabels: {
+        total: {
+          enabled: true,
+          offsetX: 0,
+          offsetY: -8,
+          style: {
+            color: '#ffffff',
+            fontSize: '10px',
+            fontWeight: 500
+          },
+          formatter: (val) => formatCompactTotal(val)
+        }
+      }
+    }
+  },
+  tooltip: {
+    theme: 'dark',
+    shared: true,
+    intersect: false,
+    y: { formatter: (val) => formatCurrency(val) }
+  }
 }));
 
 const evolucaoOptions = computed(() => ({
   chart: { stacked: true, toolbar: { show: false }, fontFamily: 'inherit' },
   stroke: { width: [0, 0, 0, 0, 0, 3], curve: 'smooth' },
   colors: ['#A78BFA', '#F472B6', '#FBBF24', '#60A5FA', '#34D399', '#F87171'],
-  grid: { borderColor: '#334155', strokeDashArray: 4, padding: { left: 6, right: 6, bottom: 0, top: 20 } },
-  xaxis: { categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], labels: { style: { colors: '#94a3b8', fontSize: '10px' } } },
+  grid: {
+    borderColor: '#334155',
+    strokeDashArray: 4,
+    padding: { left: 6, right: 6, bottom: 0, top: 24 }
+  },
+  xaxis: {
+    categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+    labels: { style: { colors: '#94a3b8', fontSize: '10px' } }
+  },
   yaxis: { show: false },
   legend: { show: false },
   dataLabels: { enabled: false },
-  plotOptions: { bar: { borderRadius: 4, columnWidth: '68%' } }
+  plotOptions: {
+    bar: {
+      borderRadius: 4,
+      columnWidth: '68%',
+      dataLabels: {
+        enabled: true,
+        hideOverflowingLabels: true,
+        total: {
+          enabled: true,
+          offsetX: 0,
+          offsetY: -8,
+          style: {
+            color: '#e2e8f0',
+            fontSize: '10px',
+            fontWeight: 600
+          },
+          background: {
+            enabled: false,
+            foreColor: '#1e293b',
+            opacity: 0,
+            dropShadow: { enabled: false },
+            color: '#1e293b'
+          },
+          formatter: (val) => formatCompactTotal(val)
+        }
+      }
+    }
+  },
+  tooltip: {
+    theme: 'dark',
+    shared: true,
+    custom: ({ series, dataPointIndex, w }) => {
+      let total = 0;
+      const mesLabel = escapeHtml(w.globals.categoryLabels[dataPointIndex]);
+      let html = `<div class="custom-tooltip-box"><div class="tooltip-header">${mesLabel} ${anoVisualizado.value}</div><div class="tooltip-body">`;
+
+      w.config.series.forEach((s, idx) => {
+        const val = Number(series?.[idx]?.[dataPointIndex]) || 0;
+        const nomeLower = String(s.name || '').toLowerCase();
+        const isAnoAnterior =
+          s.type === 'line' ||
+          nomeLower.includes('ano passado') ||
+          nomeLower.includes('ano anterior');
+
+        if (!isAnoAnterior) {
+          total += val;
+        }
+
+        const dotColor = escapeHtml(w.globals.colors[idx] || '#60a5fa');
+        const serieName = escapeHtml(s.name);
+        html += `<div class="tooltip-row"><span class="dot" style="background:${dotColor}"></span><span>${serieName}:</span><span class="value">${formatCurrency(val)}</span></div>`;
+      });
+
+      return `${html}<div class="tooltip-total"><span>TOTAL:</span><span>${formatCurrency(total)}</span></div></div></div>`;
+    }
+  }
 }));
 
 const criarSerieWaterfall = (propriedade) => {
@@ -401,16 +585,12 @@ const calcularConectores = (containerEl, serieData, destinoRef) => {
     destinoRef.value = [];
     return;
   }
-
   const paths = obterPathsDasBarras(el);
   if (paths.length < 2) {
     destinoRef.value = [];
     return;
   }
-
   const containerRect = el.getBoundingClientRect();
-
-  // Mapeia cada path ao índice de categoria mais próximo pelo centro X
   const pontosRenderizados = paths
     .map((path) => {
       const box = path.getBoundingClientRect();
@@ -423,21 +603,17 @@ const calcularConectores = (containerEl, serieData, destinoRef) => {
 
   const segmentos = [];
   let ultimoY = null;
-
   for (let i = 0; i < pontosRenderizados.length - 1; i++) {
     const atual = pontosRenderizados[i];
     const prox = pontosRenderizados[i + 1];
     const itemSerie = serie[i];
-
     const yBase =
       itemSerie && itemSerie.end >= itemSerie.start ? atual.box.top : atual.box.bottom;
     const yNivel =
       itemSerie?.delta === 0 && ultimoY !== null
         ? ultimoY
         : yBase - containerRect.top;
-
     ultimoY = yNivel;
-
     segmentos.push({
       x1: atual.box.right - containerRect.left,
       y1: yNivel,
@@ -445,7 +621,6 @@ const calcularConectores = (containerEl, serieData, destinoRef) => {
       y2: yNivel
     });
   }
-
   destinoRef.value = segmentos;
 };
 
@@ -513,13 +688,16 @@ const generateWaterfallOptionsForType = (tipo) => ({
       const label = escapeHtml(dataPoint.x);
       const statusColor = escapeHtml(dataPoint.fillColor || '#3b82f6');
       const sinal = delta > 0 ? '+' : '';
-      return `<div style="background:#1a1c24;border:1px solid #334155;padding:8px 10px;border-radius:8px;">
-        <div style="color:#94a3b8;font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">${label}</div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span style="width:8px;height:8px;border-radius:50%;background:${statusColor};"></span>
-          <span style="color:#f1f5f9;font-size:12px;">${isTotal ? 'Total' : 'Variação'}: ${sinal}${formatCurrency(delta)}</span>
+      return `<div class="custom-tooltip-box">
+        <div class="tooltip-header">${label}</div>
+        <div class="tooltip-row">
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span class="dot" style="background:${statusColor}"></span>
+            <span>${isTotal ? 'Total' : 'Variação'}:</span>
+          </span>
+          <span class="value">${sinal}${formatCurrency(delta)}</span>
         </div>
-        ${isTotal ? '' : `<div style="color:#94a3b8;font-size:10px;margin-top:4px;border-top:1px solid #334155;padding-top:3px;">Acumulado: ${formatCurrency(end)}</div>`}
+        ${isTotal ? '' : `<div class="tooltip-total"><span>Acumulado:</span><span>${formatCurrency(end)}</span></div>`}
       </div>`;
     }
   }
@@ -541,10 +719,14 @@ const observarWaterfalls = () => {
   });
 };
 
-watch([diaSeriesWaterfall, mesSeriesWaterfall, anoSeriesWaterfall, loadingResultado], async () => {
-  await atualizarTodosConectores();
-  observarWaterfalls();
-}, { deep: true });
+watch(
+  [diaSeriesWaterfall, mesSeriesWaterfall, anoSeriesWaterfall, loadingResultado],
+  async () => {
+    await atualizarTodosConectores();
+    observarWaterfalls();
+  },
+  { deep: true }
+);
 
 onMounted(async () => {
   await atualizarTudo();
@@ -574,12 +756,55 @@ onUnmounted(() => {
 .flex-grow-loader { flex: 1; display: flex; flex-direction: column; width: 100%; }
 :deep(.flex-grow-loader > div) { flex: 1; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .chart-wrapper-dynamic { flex: 1; height: 100%; width: 100%; min-height: 180px; }
-@media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
 
-.waterfall-connectors line {
-  stroke: #94a3b8;
-  stroke-width: 1.25;
-  stroke-dasharray: 2 3;
-  opacity: 0.85;
+:deep(.custom-tooltip-box) {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 180px;
 }
+:deep(.tooltip-header) {
+  border-bottom: 1px solid #334155;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  color: #f1f5f9;
+  font-weight: bold;
+}
+:deep(.tooltip-row) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  padding: 2px 0;
+  color: #e2e8f0;
+}
+:deep(.dot) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+:deep(.tooltip-total) {
+  border-top: 1px solid #475569;
+  margin-top: 8px;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  color: #34d399;
+  font-size: 11px;
+}
+
+:deep(.chart-evolucao .apexcharts-datalabels rect),
+:deep(.chart-evolucao .apexcharts-total-label rect),
+:deep(.chart-historico .apexcharts-datalabels rect),
+:deep(.chart-historico .apexcharts-total-label rect) {
+  display: none !important;
+}
+
+@media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
 </style>
