@@ -67,7 +67,7 @@
       </div>
 
       <div class="chart-card flex-col-container">
-        <div class="header-top-row">
+        <div class="header-top-row compact-header">
           <h3 class="chart-title m-0">Evolução Patrimonial</h3>
         </div>
         <div class="card-body-v2">
@@ -86,7 +86,7 @@
       </div>
 
       <div class="chart-card flex-col-container">
-        <h3 class="chart-title mb-4">Resultado por Classe (Histórico)</h3>
+        <h3 class="chart-title mb-1">Resultado por Classe (Histórico)</h3>
         <div class="card-body-v2">
           <AsyncLoader :loading="loadingHistorico" :error="errorHistorico" class="flex-grow-loader">
             <div class="chart-wrapper-dynamic chart-historico">
@@ -420,7 +420,7 @@ const historicoResultadoOptions = computed(() => ({
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { left: 6, right: 6, bottom: 0, top: 20 }
+    padding: { left: 4, right: 4, bottom: -4, top: 8 }
   },
   xaxis: {
     type: 'category',
@@ -476,7 +476,7 @@ const rotacionarTotaisEvolucao = async () => {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
       el.setAttribute('text-anchor', 'start');
-      el.setAttribute('transform', `translate(4, 6) rotate(-55 ${x} ${y})`);
+      el.setAttribute('transform', `translate(2, 4) rotate(-55 ${x} ${y})`);
       el.style.fill = '#e2e8f0';
       el.style.fontSize = '9px';
       el.style.fontWeight = '600';
@@ -500,7 +500,7 @@ const evolucaoOptions = computed(() => ({
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { left: 6, right: 14, bottom: 0, top: 38 }
+    padding: { left: 4, right: 12, bottom: -6, top: 22 }
   },
   xaxis: {
     categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
@@ -522,7 +522,7 @@ const evolucaoOptions = computed(() => ({
           offsetY: -8,
           style: {
             color: '#e2e8f0',
-            fontSize: '9.5px',
+            fontSize: '9px',
             fontWeight: 600
           },
           background: {
@@ -693,13 +693,13 @@ const generateWaterfallOptionsForType = (tipo) => ({
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { top: 4, right: 4, bottom: 0, left: 4 }
+    padding: { top: 0, right: 2, bottom: -6, left: 2 }
   },
   plotOptions: {
     bar: {
       horizontal: false,
       borderRadius: 3,
-      columnWidth: '80%'
+      columnWidth: '84%'
     }
   },
   xaxis: {
@@ -708,7 +708,8 @@ const generateWaterfallOptionsForType = (tipo) => ({
       show: true,
       rotate: -35,
       rotateAlways: true,
-      offsetY: -4,
+      maxHeight: 42,
+      offsetY: -6,
       style: { colors: '#94a3b8', fontSize: '8px' }
     }
   },
@@ -798,15 +799,16 @@ onUnmounted(() => {
 <style scoped>
 .result-value { font-variant-numeric: tabular-nums; font-family: 'Inter', sans-serif; font-weight: 700; }
 .charts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; }
-.chart-card { background: #1a1c24; padding: 18px; border-radius: 12px; height: 320px; display: flex; flex-direction: column; overflow: hidden; }
-.waterfall-card { padding: 16px 16px 10px; }
-.waterfall-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.chart-card { background: #1a1c24; padding: 14px 16px 8px; border-radius: 12px; height: 320px; display: flex; flex-direction: column; overflow: hidden; }
+.waterfall-card { padding: 12px 14px 4px; }
+.waterfall-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 .waterfall-stage { flex: 1; min-height: 0; width: 100%; }
 .waterfall-stage :deep(.apexcharts-series[data\:realIndex="0"] .apexcharts-bar-area path) { cursor: pointer; }
 .waterfall-connectors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .chart-title { color: #94a3b8; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 .flex-col-container { display: flex; flex-direction: column; }
 .header-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.compact-header { margin-bottom: 4px; }
 .card-body-v2 { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .flex-grow-loader { flex: 1; display: flex; flex-direction: column; width: 100%; }
 :deep(.flex-grow-loader > div) { flex: 1; display: flex; flex-direction: column; height: 100%; min-height: 0; }
