@@ -476,9 +476,9 @@ const rotacionarTotaisEvolucao = async () => {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
       el.setAttribute('text-anchor', 'start');
-      el.setAttribute('transform', `translate(0, -4) rotate(-90 ${x} ${y})`);
+      el.setAttribute('transform', `translate(4, 6) rotate(-55 ${x} ${y})`);
       el.style.fill = '#e2e8f0';
-      el.style.fontSize = '9.5px';
+      el.style.fontSize = '9px';
       el.style.fontWeight = '600';
     });
   });
@@ -500,7 +500,7 @@ const evolucaoOptions = computed(() => ({
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { left: 6, right: 10, bottom: 0, top: 52 }
+    padding: { left: 6, right: 14, bottom: 0, top: 38 }
   },
   xaxis: {
     categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
