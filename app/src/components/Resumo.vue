@@ -58,7 +58,7 @@
             <apexchart
               type="donut"
               width="100%"
-              height="250"
+              height="258"
               :options="chartOptions"
               :series="series"
             />
@@ -319,6 +319,13 @@ const formatCompactTotal = (val) => {
   return num.toFixed(2).replace('.', ',');
 };
 
+const formatYearMonthLabel = (val) => {
+  const str = String(val ?? '');
+  const match = /^(\d{4})-(\d{2})$/.exec(str);
+  if (!match) return str;
+  return `${match[2]}/${match[1].slice(-2)}`;
+};
+
 const atualizarTudo = async () => {
   if (atualizando.value) return;
   atualizando.value = true;
@@ -337,10 +344,21 @@ const chartOptions = computed(() => ({
   colors: data.value?.map((item) => item.color || item.cor || '#60a5fa') || [],
   legend: { show: false },
   stroke: { show: false },
+  dataLabels: {
+    enabled: true,
+    offset: 10,
+    style: {
+      fontSize: '10px',
+      fontWeight: 600,
+      colors: ['#ffffff']
+    },
+    dropShadow: { enabled: true, blur: 2, opacity: 0.65 }
+  },
   plotOptions: {
     pie: {
+      expandOnClick: false,
       donut: {
-        size: '75%',
+        size: '74%',
         labels: {
           show: true,
           total: {
@@ -360,6 +378,12 @@ const chartOptions = computed(() => ({
           }
         }
       }
+    }
+  },
+  tooltip: {
+    y: {
+      formatter: (val) =>
+        (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
     }
   }
 }));
@@ -420,28 +444,37 @@ const historicoResultadoOptions = computed(() => ({
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { left: 4, right: 4, bottom: -4, top: 8 }
+    padding: { left: 2, right: 4, bottom: -6, top: 6 }
   },
   xaxis: {
     type: 'category',
     categories: historicoResultadoProcessado.value.meses,
-    labels: { style: { colors: '#94a3b8', fontSize: '9px' } }
+    labels: {
+      rotate: -35,
+      rotateAlways: true,
+      maxHeight: 40,
+      style: { colors: '#94a3b8', fontSize: '8.5px' },
+      formatter: (val) => formatYearMonthLabel(val)
+    }
   },
-  yaxis: { show: false },
+  yaxis: {
+    show: false,
+    forceNiceScale: false
+  },
   legend: { show: false },
   dataLabels: { enabled: false },
   plotOptions: {
     bar: {
       borderRadius: 4,
-      columnWidth: '68%',
+      columnWidth: '74%',
       dataLabels: {
         total: {
           enabled: true,
           offsetX: 0,
-          offsetY: -8,
+          offsetY: -7,
           style: {
             color: '#ffffff',
-            fontSize: '10px',
+            fontSize: '9.5px',
             fontWeight: 500
           },
           formatter: (val) => formatCompactTotal(val)
@@ -453,6 +486,7 @@ const historicoResultadoOptions = computed(() => ({
     theme: 'dark',
     shared: true,
     intersect: false,
+    x: { formatter: (val) => String(val ?? '') },
     y: { formatter: (val) => formatCurrency(val) }
   }
 }));
@@ -476,7 +510,7 @@ const rotacionarTotaisEvolucao = async () => {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
       el.setAttribute('text-anchor', 'start');
-      el.setAttribute('transform', `translate(2, 4) rotate(-55 ${x} ${y})`);
+      el.setAttribute('transform', `translate(2, 10) rotate(-55 ${x} ${y})`);
       el.style.fill = '#e2e8f0';
       el.style.fontSize = '9px';
       el.style.fontWeight = '600';
@@ -495,24 +529,24 @@ const evolucaoOptions = computed(() => ({
       animationEnd: () => rotacionarTotaisEvolucao()
     }
   },
-  stroke: { width: [0, 0, 0, 0, 0, 3], curve: 'smooth' },
-  colors: ['#A78BFA', '#F472B6', '#FBBF24', '#60A5FA', '#34D399', '#F87171'],
+  stroke: { width: [0, 0, 0, 0, 0, 2.5], curve: 'smooth' },
+  colors: ['#A78BFA', '#F472B6', '#FBBF24', '#60A5FA', '#34D399', '#cbd5e1'],
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { left: 4, right: 12, bottom: -6, top: 22 }
+    padding: { left: 2, right: 10, bottom: -8, top: 14 }
   },
   xaxis: {
     categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
-    labels: { style: { colors: '#94a3b8', fontSize: '10px' } }
+    labels: { style: { colors: '#94a3b8', fontSize: '9.5px' } }
   },
   yaxis: { show: false },
   legend: { show: false },
   dataLabels: { enabled: false },
   plotOptions: {
     bar: {
-      borderRadius: 4,
-      columnWidth: '68%',
+      borderRadius: 3,
+      columnWidth: '72%',
       dataLabels: {
         enabled: true,
         hideOverflowingLabels: false,
