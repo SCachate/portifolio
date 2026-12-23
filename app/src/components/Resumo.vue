@@ -510,9 +510,9 @@ const rotacionarTotaisEvolucao = async () => {
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
       el.setAttribute('text-anchor', 'start');
-      el.setAttribute('transform', `translate(2, 10) rotate(-55 ${x} ${y})`);
+      el.setAttribute('transform', `translate(2, 12) rotate(-55 ${x} ${y})`);
       el.style.fill = '#e2e8f0';
-      el.style.fontSize = '9px';
+      el.style.fontSize = '11px';
       el.style.fontWeight = '600';
     });
   });
@@ -898,4 +898,8 @@ onUnmounted(() => {
 }
 
 @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
+
+.chart-evolucao :deep(text.apexcharts-text:not(.apexcharts-xaxis-label)) {
+  font-size: 11px;
+}
 </style>
