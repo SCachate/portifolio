@@ -463,7 +463,28 @@ const evolucaoOptions = computed(() => ({
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { left: 6, right: 6, bottom: 0, top: 24 }
+    padding: { left: 6, right: 10, bottom: 0, top: 45 }
+  },
+  plotOptions: {
+    bar: {
+      borderRadius: 4,
+      columnWidth: '68%',
+      dataLabels: {
+        enabled: true,
+        hideOverflowingLabels: false,
+        total: {
+          enabled: true,
+          offsetX: 0,
+          offsetY: -10,
+          style: {
+            color: '#e2e8f0',
+            fontSize: '9.5px',
+            fontWeight: 600
+          },
+          formatter: (val) => formatCompactTotal(val)
+        }
+      }
+    }
   },
   xaxis: {
     categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
@@ -471,35 +492,7 @@ const evolucaoOptions = computed(() => ({
   },
   yaxis: { show: false },
   legend: { show: false },
-  dataLabels: { enabled: false },
-  plotOptions: {
-    bar: {
-      borderRadius: 4,
-      columnWidth: '68%',
-      dataLabels: {
-        enabled: true,
-        hideOverflowingLabels: true,
-        total: {
-          enabled: true,
-          offsetX: 0,
-          offsetY: -8,
-          style: {
-            color: '#e2e8f0',
-            fontSize: '10px',
-            fontWeight: 600
-          },
-          background: {
-            enabled: false,
-            foreColor: '#1e293b',
-            opacity: 0,
-            dropShadow: { enabled: false },
-            color: '#1e293b'
-          },
-          formatter: (val) => formatCompactTotal(val)
-        }
-      }
-    }
-  },
+  dataLabels: { enabled: false },  
   tooltip: {
     theme: 'dark',
     shared: true,
