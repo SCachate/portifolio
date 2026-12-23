@@ -807,4 +807,10 @@ onUnmounted(() => {
 }
 
 @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
+
+:deep(.chart-evolucao .apexcharts-total-label text) {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: rotate(-45deg);
+}
 </style>
