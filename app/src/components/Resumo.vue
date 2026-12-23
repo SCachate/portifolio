@@ -72,7 +72,7 @@
         </div>
         <div class="card-body-v2">
           <AsyncLoader :loading="loadingEvolucao" :error="errorEvolucao" class="flex-grow-loader">
-            <div class="chart-wrapper-dynamic chart-evolucao">
+            <div ref="evolucaoRef" class="chart-wrapper-dynamic chart-evolucao">
               <apexchart
                 type="line"
                 height="100%"
@@ -238,6 +238,7 @@ const modalAberto = ref(false);
 const filtrosAtivos = ref({ classe: '', tipo: '' });
 const atualizando = ref(false);
 
+const evolucaoRef = ref(null);
 const waterfallDiaRef = ref(null);
 const waterfallMesRef = ref(null);
 const waterfallAnoRef = ref(null);
@@ -456,15 +457,58 @@ const historicoResultadoOptions = computed(() => ({
   }
 }));
 
+const rotacionarTotaisEvolucao = async () => {
+  await nextTick();
+  requestAnimationFrame(() => {
+    const container = evolucaoRef.value;
+    if (!container) return;
+
+    const regexTotal = /^-?\d+(?:,\d+)?[KM]$/i;
+    const textos = Array.from(container.querySelectorAll('text.apexcharts-text'));
+
+    textos.forEach((el) => {
+      if (el.classList.contains('apexcharts-xaxis-label')) return;
+      const conteudo = (el.textContent || '').trim();
+      if (!regexTotal.test(conteudo)) return;
+
+      const x = Number(el.getAttribute('x'));
+      const y = Number(el.getAttribute('y'));
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
+      el.setAttribute('text-anchor', 'start');
+      el.setAttribute('transform', `translate(0, -4) rotate(-90 ${x} ${y})`);
+      el.style.fill = '#e2e8f0';
+      el.style.fontSize = '9.5px';
+      el.style.fontWeight = '600';
+    });
+  });
+};
+
 const evolucaoOptions = computed(() => ({
-  chart: { stacked: true, toolbar: { show: false }, fontFamily: 'inherit' },
+  chart: {
+    stacked: true,
+    toolbar: { show: false },
+    fontFamily: 'inherit',
+    events: {
+      mounted: () => rotacionarTotaisEvolucao(),
+      updated: () => rotacionarTotaisEvolucao(),
+      animationEnd: () => rotacionarTotaisEvolucao()
+    }
+  },
   stroke: { width: [0, 0, 0, 0, 0, 3], curve: 'smooth' },
   colors: ['#A78BFA', '#F472B6', '#FBBF24', '#60A5FA', '#34D399', '#F87171'],
   grid: {
     borderColor: '#334155',
     strokeDashArray: 4,
-    padding: { left: 6, right: 10, bottom: 0, top: 45 }
+    padding: { left: 6, right: 10, bottom: 0, top: 52 }
   },
+  xaxis: {
+    categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+    labels: { style: { colors: '#94a3b8', fontSize: '10px' } }
+  },
+  yaxis: { show: false },
+  legend: { show: false },
+  dataLabels: { enabled: false },
   plotOptions: {
     bar: {
       borderRadius: 4,
@@ -475,24 +519,24 @@ const evolucaoOptions = computed(() => ({
         total: {
           enabled: true,
           offsetX: 0,
-          offsetY: -10,
+          offsetY: -8,
           style: {
             color: '#e2e8f0',
             fontSize: '9.5px',
             fontWeight: 600
+          },
+          background: {
+            enabled: false,
+            foreColor: '#1e293b',
+            opacity: 0,
+            dropShadow: { enabled: false },
+            color: '#1e293b'
           },
           formatter: (val) => formatCompactTotal(val)
         }
       }
     }
   },
-  xaxis: {
-    categories: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
-    labels: { style: { colors: '#94a3b8', fontSize: '10px' } }
-  },
-  yaxis: { show: false },
-  legend: { show: false },
-  dataLabels: { enabled: false },  
   tooltip: {
     theme: 'dark',
     shared: true,
@@ -703,11 +747,19 @@ const waterfallOptionsAno = computed(() => generateWaterfallOptionsForType('ano'
 let refreshInterval = null;
 let resizeObserver = null;
 
-const observarWaterfalls = () => {
+const observarElementos = () => {
   if (typeof ResizeObserver === 'undefined') return;
   resizeObserver?.disconnect();
-  resizeObserver = new ResizeObserver(() => atualizarTodosConectores());
-  [waterfallDiaRef.value, waterfallMesRef.value, waterfallAnoRef.value].forEach((el) => {
+  resizeObserver = new ResizeObserver(() => {
+    atualizarTodosConectores();
+    rotacionarTotaisEvolucao();
+  });
+  [
+    evolucaoRef.value,
+    waterfallDiaRef.value,
+    waterfallMesRef.value,
+    waterfallAnoRef.value
+  ].forEach((el) => {
     if (el) resizeObserver.observe(el);
   });
 };
@@ -716,14 +768,24 @@ watch(
   [diaSeriesWaterfall, mesSeriesWaterfall, anoSeriesWaterfall, loadingResultado],
   async () => {
     await atualizarTodosConectores();
-    observarWaterfalls();
+    observarElementos();
+  },
+  { deep: true }
+);
+
+watch(
+  [evolucaoSeries, loadingEvolucao],
+  async () => {
+    await rotacionarTotaisEvolucao();
+    observarElementos();
   },
   { deep: true }
 );
 
 onMounted(async () => {
   await atualizarTudo();
-  observarWaterfalls();
+  observarElementos();
+  await rotacionarTotaisEvolucao();
   refreshInterval = setInterval(atualizarTudo, 10 * 60 * 1000);
 });
 
@@ -800,10 +862,4 @@ onUnmounted(() => {
 }
 
 @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
-
-:deep(.chart-evolucao .apexcharts-total-label text) {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  transform: rotate(-90deg);
-}
 </style>
