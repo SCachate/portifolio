@@ -804,6 +804,6 @@ onUnmounted(() => {
 :deep(.chart-evolucao .apexcharts-total-label text) {
   transform-box: fill-box;
   transform-origin: center bottom;
-  transform: rotate(-45deg);
+  transform: rotate(-90deg);
 }
 </style>
