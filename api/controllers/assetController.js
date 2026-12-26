@@ -54,6 +54,7 @@ exports.getDividendReportByClass = asyncHandler(async (req, res) => {
         LEFT JOIN assets a ON ce.assetId = a.id
         WHERE ce.userId = ?
           AND ce.eventDate BETWEEN ? AND ?
+          AND saldos_historicos.classId <> 3
         ORDER BY ce.eventDate ASC, ce.id ASC;
     `;  
 
